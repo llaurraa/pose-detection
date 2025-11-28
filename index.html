@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>姿態辨識</title>
+  <!-- 連到css -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="wrap"><!-- 兩欄主容器（Grid） -->
+    <!-- 1. 左欄：攝影機畫面 -->
+    <section class="card left">
+      <div class="overlay"><!-- 疊在畫面上的徽章列 -->
+        <div class="badge" id="modelName">模型未載入</div>
+        <div class="badge" id="status">等待中…</div>
+      </div>
+      <div class="inner">
+        <!-- 只放 canvas：之後用 JS 把畫面叫上來 -->
+        <canvas id="webcam-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. 右欄：按鈕與辨識結果條 -->
+    <section class="card right">
+      <div class="header"><!-- 標題 + 控制按鈕 -->
+        <div class="title">姿態辨識</div>
+        <div class="controls">
+          <button id="loadBtn" class="primary">載入模型</button>
+          <button id="startBtn" disabled>開始攝影機</button>
+          <button id="stopBtn" disabled>停止</button>
+        </div>
+      </div>
+      <!-- 3. 辨識結果條 -->
+      <div class="list" id="list"></div>
+    </section>
+
+  </div>
+
+  <!-- 先載 TensorFlow.js，再載 Teachable Machine Pose，最後載入主程式 -->
+  <script src="./tensor/tf.min.js"></script>
+  <script src="./tensor/teachablemachine-pose.min.js"></script>
+  <script src="script.js" defer></script>
+  
+</body>
+</html>

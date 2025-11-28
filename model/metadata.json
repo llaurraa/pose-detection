@@ -1,0 +1,1 @@
+{"tfjsVersion":"1.7.4","tmVersion":"0.8.6","packageVersion":"0.8.6","packageName":"@teachablemachine/pose","timeStamp":"2025-09-29T12:17:52.361Z","userMetadata":{},"modelName":"my-pose-model","labels":["站姿側屈向左","站姿側屈向右","弓箭步","哥薩克深蹲","手臂繞圈","站立單腿抱膝伸展","none"],"modelSettings":{"posenet":{"architecture":"MobileNetV1","outputStride":16,"inputResolution":257,"multiplier":0.75}}}

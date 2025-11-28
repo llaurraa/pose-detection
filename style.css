@@ -1,0 +1,263 @@
+/* 全域設定 */
+* {
+  margin: 0;           /* 清除所有元素的外邊距 */
+  padding: 0;          /* 清除所有元素的內邊距 */
+  box-sizing: border-box;  /* 讓 padding 和 border 計算在元素寬高內 */
+}
+
+body {
+  font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  /* 漸層背景：從淡藍色到白色，135度角 */
+  background: linear-gradient(135deg, #a0d8ef 0%, #ffffff 100%);
+  min-height: 100vh;   /* 最小高度為視窗高度，確保背景填滿畫面 */
+  padding: 20px;       /* 四周留白 20px */
+}
+
+/* 主容器：使用 Grid 建立兩欄布局 */
+.wrap {
+  display: grid;                    /* 啟用 Grid 布局 */
+  grid-template-columns: 1fr 1fr;   /* 兩欄等寬，各佔 1 份 */
+  gap: 30px;                        /* 欄位之間的間距 */
+  max-width: 1400px;                /* 最大寬度限制 */
+  margin: 0 auto;                   /* 水平置中 */
+  height: calc(100vh - 40px);       /* 高度 = 視窗高度 - 上下 padding */
+}
+
+/* 卡片基礎樣式：白色圓角卡片 */
+.card {
+  background: white;  
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* 陰影效果*/
+  overflow: hidden;            /* 隱藏超出邊界的內容 */
+  display: flex;
+  flex-direction: column;      /* 垂直排列 */
+  min-height: 0;
+}
+
+/* 左欄：攝影機顯示區域 */
+.card.left {
+  position: relative;
+  min-height: 100%;     /* 填滿可用高度 */
+}
+
+/* 浮動標籤層 */
+.card.left .overlay {
+  position: absolute;
+  top: 20px;           /* 距離頂部 20px */
+  left: 20px;
+  right: 20px;
+  z-index: 10;         /* 圖層順序，數字越大越上層 */
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;     /* 允許換行 */
+}
+
+/* 標籤樣式 */
+.badge {
+  background: rgba(255, 255, 255, 0.95);  /* 半透明白色 */
+  color: #2c5f7a;
+  padding: 8px 16px;
+  border-radius: 20px;  /* 膠囊形狀 */
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 攝影機內容區 */
+.card.left .inner {
+  flex: 1;
+  display: flex;
+  align-items: center;        /* 垂直置中 */
+  justify-content: center;    /* 水平置中 */
+  background: #2c2c2c;        /* 深灰色背景 */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Canvas 畫布元素 */
+#webcam-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;   /* 保持比例，完整顯示 */
+  display: block;        /* 移除行內元素的底部空隙 */
+}
+
+/* 右欄：控制與結果顯示 */
+.card.right {
+  display: flex;
+  flex-direction: column;  /* 垂直排列：標題 → 列表 */
+}
+
+/* 頂部標題區 */
+.header {
+  padding: 30px;
+  border-bottom: 2px solid #f0f0f0;  /* 分隔線 */
+}
+
+.title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c5f7a;      /* 深藍色 */
+  margin-bottom: 20px;
+}
+
+/* 按鈕容器 */
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;  /* 按鈕過多時自動換行 */
+}
+
+/* 按鈕基礎樣式與動畫 */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* 主要按鈕（藍色） */
+button.primary {
+  background: #a0d8ef;
+  color: #2c5f7a;
+}
+
+/* 次要按鈕（灰色） */
+button:not(.primary) {
+  background: #e0e0e0;
+  color: #666;
+}
+
+/* 滑鼠懸停效果 */
+button:hover:not(:disabled) {
+  transform: translateY(-2px);  /* 向上移動 2px */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);  /* 加深陰影 */
+}
+
+/* 主要按鈕的懸停效果 */
+button.primary:hover:not(:disabled) {
+  background: #7bc4e8;  /* 顏色加深 */
+}
+
+/* 按下效果 */
+button:active:not(:disabled) {
+  transform: translateY(0);  /* 恢復原位 */
+}
+
+/* 禁用狀態 */
+button:disabled {
+  opacity: 0.5;            /* 半透明 */
+  cursor: not-allowed;     /* 禁止游標 */
+}
+
+/* 辨識結果：可滾動列表 */
+.list {
+  flex: 1;
+  overflow-y: auto;     /* 垂直方向可滾動 */
+  padding: 20px 30px;
+}
+
+/* 單一結果項目 */
+.prediction-item {
+  background: #f8f8f8;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  transition: all 0.3s ease;
+}
+
+/* 最高機率項目（醒目顯示） */
+.prediction-item.active {
+  /* 藍色漸層背景 */
+  background: linear-gradient(135deg, #a0d8ef 0%, #7bc4e8 100%);
+  
+  transform: scale(1.02);  /* 放大 2% */
+  
+  /* 發光效果 */
+  box-shadow: 0 5px 20px rgba(160, 216, 239, 0.6);
+}
+
+/* 機率進度條 */
+.prediction-label {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c5f7a;
+  margin-bottom: 10px;
+}
+
+/* 進度條容器 */
+.prediction-bar-container {
+  background: white;       /* 白色軌道 */
+  height: 30px;
+  border-radius: 15px;     /* 圓角 = 高度的一半 */
+  overflow: hidden;        /* 隱藏超出部分 */
+  position: relative;
+}
+
+/* 進度條本體 */
+.prediction-bar {
+  height: 100%;
+  
+  /* 深藍色漸層 */
+  background: linear-gradient(90deg, #2c5f7a 0%, #4a8ba8 100%);
+  
+  border-radius: 15px;
+  
+  /* 寬度變化時有動畫 */
+  transition: width 0.3s ease;
+  
+  /* 內部文字置中 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  min-width: 40px;  /* 最小寬度，確保低機率時文字可見 */
+}
+
+/* 響應式設計：螢幕寬度 ≤ 1024px 時 */
+@media (max-width: 1024px) {
+  .wrap {
+    /* 從兩欄改為單欄 */
+    grid-template-columns: 1fr;
+    
+    /* 改用行布局：上方攝影機 60vh，下方自動高度 */
+    grid-template-rows: 60vh auto;
+    
+    height: auto;         /* 取消固定高度 */
+    min-height: 100vh;    /* 最小高度仍為視窗高度 */
+  }
+  
+  .card.left {
+    min-height: 60vh;  /* 攝影機區域固定為 60% 視窗高度 */
+  }
+}
+
+/* 自訂捲軸樣式 */
+/* 捲軸寬度 */
+.list::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* 捲軸軌道 */
+.list::-webkit-scrollbar-track {
+  background: #f1f1f1;     /* 淺灰色 */
+  border-radius: 10px;
+}
+
+/* 捲軸滑塊 */
+.list::-webkit-scrollbar-thumb {
+  background: #a0d8ef;     /* 淡藍色 */
+  border-radius: 10px;
+}
+
+/* 滑鼠懸停在滑塊上 */
+.list::-webkit-scrollbar-thumb:hover {
+  background: #7bc4e8;     /* 顏色加深 */
+}
